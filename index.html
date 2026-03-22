@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TAVRON SECURE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:#070707;color:#f0ece4;font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.25);border-radius:2px;}
+input,button,a,select,textarea{font-family:inherit;}
+input::placeholder,textarea::placeholder{color:rgba(240,236,228,0.16);}
+textarea{resize:vertical;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+@keyframes scanline{0%{transform:translateY(-100vh);}100%{transform:translateY(200vh);}}
+@keyframes shimmer{0%,100%{opacity:0.5;}50%{opacity:1;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.f1{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .05s both;}
+.f2{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .15s both;}
+.f3{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .25s both;}
+.f4{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .35s both;}
+.f5{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .45s both;}
+.f6{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .55s both;}
+.f7{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) .65s both;}
+
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 55% at 10% 0%,rgba(192,57,43,.06) 0%,transparent 55%),
+             radial-gradient(ellipse 70% 50% at 90% 100%,rgba(26,127,116,.06) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 40% at 50% 50%,rgba(201,168,76,.022) 0%,transparent 65%);}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(201,168,76,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.028) 1px,transparent 1px);
+  background-size:72px 72px;}
+.bg-scan{position:fixed;left:0;right:0;height:130px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(201,168,76,.035) 45%,rgba(201,168,76,.065) 50%,rgba(201,168,76,.035) 55%,transparent 100%);
+  animation:scanline 14s linear infinite;}
+
+.wrapper{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:0 28px;}
+
+/* Nav */
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0 20px;border-bottom:1px solid rgba(201,168,76,.1);}
+.logo-mark{width:34px;height:34px;border:1px solid #c9a84c;border-radius:3px;display:flex;align-items:center;justify-content:center;background:rgba(201,168,76,.06);}
+.logo-diamond{width:13px;height:13px;border:1.5px solid #c9a84c;transform:rotate(45deg);background:rgba(201,168,76,.12);}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:#f0ece4;letter-spacing:2.5px;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:rgba(240,236,228,.22);letter-spacing:2.5px;margin-top:1px;}
+.status-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:pulse 2.5s ease infinite;}
+.status-txt{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(240,236,228,.22);letter-spacing:2px;}
+
+/* Hero */
+header{text-align:center;padding:72px 0 52px;}
+.hero-badge{display:inline-flex;align-items:center;gap:14px;border:1px solid rgba(201,168,76,.2);padding:7px 22px;margin-bottom:28px;background:rgba(201,168,76,.04);}
+.hero-badge span{font-family:'JetBrains Mono',monospace;font-size:8px;color:#c9a84c;letter-spacing:3.5px;animation:shimmer 3s ease infinite;}
+.badge-line{width:28px;height:1px;background:#c9a84c;opacity:.4;}
+h1.hero-light{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8vw,94px);font-weight:300;color:#f0ece4;letter-spacing:-1px;line-height:1;display:block;}
+h1.hero-bold{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8vw,94px);font-weight:600;
+  background:linear-gradient(130deg,#c9a84c 0%,#e8cc80 45%,#c9a84c 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-1px;line-height:1.05;display:block;margin-bottom:24px;}
+.hero-sub{font-size:14px;color:rgba(240,236,228,.45);max-width:460px;margin:0 auto;line-height:1.85;font-weight:300;}
+.hero-credit{font-family:'JetBrains Mono',monospace;font-size:9px;color:#7a6030;margin-top:14px;letter-spacing:1.5px;}
+
+/* Stat strip */
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.1);border-radius:6px;overflow:hidden;margin-bottom:48px;}
+.stat-cell{padding:18px;background:#070707;text-align:center;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#c9a84c;}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:rgba(240,236,228,.22);letter-spacing:1.2px;margin-top:5px;text-transform:uppercase;}
+
+/* Panels grid */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;margin-bottom:52px;}
+
+/* Panel card */
+.panel{background:linear-gradient(150deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,.01) 100%);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:28px 26px 26px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;}
+.panel-corner{position:absolute;top:0;right:0;width:56px;height:56px;border-radius:0 0 0 56px;pointer-events:none;}
+.panel-divider{height:1px;}
+.panel-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#f0ece4;letter-spacing:.2px;margin:5px 0 0;}
+.panel-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(240,236,228,.22);line-height:1.6;margin:5px 0 0;}
+
+/* Tag */
+.tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:4px;}
+.tag-line{width:16px;height:1px;}
+.tag-text{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;}
+
+/* Drop zone */
+.dropzone{border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:22px 18px;cursor:pointer;text-align:center;background:rgba(0,0,0,.28);transition:all .22s ease;}
+.dropzone:hover{background:rgba(255,255,255,.02);}
+.dropzone.drag{background:rgba(255,255,255,.04);}
+.drop-name{font-family:'JetBrains Mono',monospace;font-size:11px;word-break:break-all;line-height:1.5;}
+.drop-size{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(240,236,228,.22);margin-top:4px;}
+.drop-hint{font-size:12.5px;color:rgba(240,236,228,.45);font-weight:400;}
+.drop-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(240,236,228,.22);margin-top:5px;}
+
+/* Inputs */
+.field-input{width:100%;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:11px 14px;color:#f0ece4;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;letter-spacing:.5px;transition:border-color .2s;}
+.field-textarea{width:100%;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:11px 14px;color:#f0ece4;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;letter-spacing:.3px;transition:border-color .2s;line-height:1.6;min-height:110px;}
+.field-select{width:100%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:11px 14px;color:#f0ece4;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;letter-spacing:.5px;cursor:pointer;appearance:none;-webkit-appearance:none;}
+.field-select option{background:#0f0f0f;color:#f0ece4;}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;}
+.btn-primary{flex:1;padding:12px 20px;border-radius:4px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;transition:all .18s ease;}
+.btn-primary:disabled{cursor:not-allowed;}
+.btn-clear{padding:12px 18px;border:1px solid rgba(255,255,255,.07);border-radius:4px;cursor:pointer;background:transparent;color:rgba(240,236,228,.22);font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;transition:all .16s ease;}
+.btn-clear:hover{background:rgba(255,255,255,.05);color:rgba(240,236,228,.55);}
+.btn-copy{padding:10px 16px;border:1px solid rgba(255,255,255,.1);border-radius:4px;cursor:pointer;background:rgba(255,255,255,.03);color:rgba(240,236,228,.4);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;transition:all .16s ease;}
+.btn-copy:hover{background:rgba(255,255,255,.07);color:rgba(240,236,228,.7);}
+
+/* Progress */
+.progress-wrap{display:none;}
+.progress-labels{display:flex;justify-content:space-between;margin-bottom:6px;}
+.progress-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(240,236,228,.22);letter-spacing:1.5px;}
+.progress-pct{font-family:'JetBrains Mono',monospace;font-size:8px;}
+.progress-track{height:2px;background:rgba(255,255,255,.06);border-radius:1px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:1px;transition:width .12s ease;}
+
+/* Log */
+.log-panel{border-radius:0 4px 4px 0;border-right:1px solid rgba(255,255,255,.04);border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04);padding:11px 14px;max-height:130px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.85;background:rgba(0,0,0,.5);}
+.log-row{display:flex;gap:10px;}
+.log-time{opacity:.4;flex-shrink:0;}
+.log-info{color:rgba(240,236,228,.5);}
+.log-success{color:#4ade80;}
+.log-error{color:#e05252;}
+
+/* Meta grid */
+.meta-grid{border:1px solid rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
+.meta-row{display:grid;grid-template-columns:128px 1fr;padding:8px 14px;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.04);}
+.meta-row:last-child{border-bottom:none;}
+.meta-row:nth-child(odd){background:rgba(255,255,255,.014);}
+.meta-key{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(240,236,228,.22);}
+.meta-val{font-family:'JetBrains Mono',monospace;font-size:9.5px;word-break:break-all;}
+
+/* Output box */
+.output-box{position:relative;}
+.output-textarea{width:100%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:12px 14px;color:#f0ece4;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.65;min-height:100px;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;}
+.output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.output-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(240,236,228,.22);letter-spacing:2px;}
+
+/* Download button */
+.btn-download{display:block;text-align:center;padding:13px;border-radius:4px;text-decoration:none;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;transition:all .18s ease;}
+
+/* Spinner */
+.spinner{display:inline-block;width:10px;height:10px;border:1.5px solid rgba(255,255,255,.15);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+
+/* WhatsApp */
+.wa-wrap{display:flex;justify-content:center;margin-bottom:64px;}
+.wa-card{border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:36px 44px;max-width:460px;width:100%;text-align:center;background:rgba(255,255,255,.014);position:relative;overflow:hidden;}
+.wa-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(37,211,102,.045) 0%,transparent 60%);}
+.wa-divider{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:20px;}
+.wa-div-line{flex:1;height:1px;background:rgba(255,255,255,.05);}
+.wa-div-lbl{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:rgba(240,236,228,.22);letter-spacing:2.5px;}
+.wa-text{font-size:13px;color:rgba(240,236,228,.45);margin-bottom:22px;line-height:1.8;font-weight:300;}
+.wa-btn{display:inline-flex;align-items:center;gap:12px;background:#25D366;border-radius:4px;padding:13px 28px;color:#fff;text-decoration:none;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;box-shadow:0 4px 28px rgba(37,211,102,.25);transition:transform .2s ease,box-shadow .2s ease;}
+.wa-btn:hover{transform:translateY(-2px);box-shadow:0 8px 38px rgba(37,211,102,.4);}
+
+/* Footer */
+footer{border-top:1px solid rgba(255,255,255,.05);padding:28px 0 40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;}
+.footer-left{display:flex;align-items:center;gap:10px;}
+.footer-divl{width:20px;height:1px;background:#c9a84c;opacity:.4;}
+.footer-txt{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(240,236,228,.22);letter-spacing:1.8px;}
+.footer-right{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(240,236,228,.22);letter-spacing:1px;}
+.gold-word{color:#c9a84c;letter-spacing:2px;}
+.hidden-input{display:none;}
+
+/* Select arrow */
+.select-wrap{position:relative;}
+.select-wrap::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid rgba(240,236,228,.3);pointer-events:none;}
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="bg-scan"></div>
+
+<div class="wrapper">
+
+  <!-- Nav -->
+  <nav class="f1">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="logo-mark"><div class="logo-diamond"></div></div>
+      <div>
+        <div class="logo-text">TAVRON SECURE</div>
+        <div class="logo-sub">FILE SECURITY SYSTEM</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="status-dot"></div>
+      <span class="status-txt">SYSTEM ONLINE</span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="f2">
+    <div class="hero-badge">
+      <div class="badge-line"></div>
+      <span>TAVRON CRYPTOGRAPHIC ENGINE</span>
+      <div class="badge-line"></div>
+    </div>
+    <h1 class="hero-light">Secure File</h1>
+    <h1 class="hero-bold">Processing</h1>
+    <p class="hero-sub">AES-256-GCM file encryption. JS obfuscation. Emoji encryption. HTML protection. All powered by TAVRON.</p>
+    <p class="hero-credit">Engineered exclusively by TAVRON</p>
+  </header>
+
+  <!-- Stat strip -->
+  <div class="stat-strip f3">
+    <div class="stat-cell"><div class="stat-val">AES-256-GCM</div><div class="stat-label">File Encryption</div></div>
+    <div class="stat-cell"><div class="stat-val">PBKDF2</div><div class="stat-label">Key Derivation</div></div>
+    <div class="stat-cell"><div class="stat-val">JS Obfuscator</div><div class="stat-label">High &amp; Extreme</div></div>
+    <div class="stat-cell"><div class="stat-val">HTML Shield</div><div class="stat-label">4 Protection Levels</div></div>
+    <div class="stat-cell"><div class="stat-val">Emoji Cipher</div><div class="stat-label">Password Protected</div></div>
+  </div>
+
+  <!-- Panels Row 1: File Encrypt + JS Obfuscator -->
+  <div class="panels f4">
+
+    <!-- FILE ENCRYPTION -->
+    <div class="panel" style="border-top-color:rgba(192,57,43,.35);">
+      <div class="panel-corner" style="border-bottom:1px solid rgba(192,57,43,.15);border-left:1px solid rgba(192,57,43,.15);"></div>
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#c0392b;"></div><span class="tag-text" style="color:#c0392b;">File Encryption</span></div>
+        <div class="panel-title">File Encryption</div>
+        <div class="panel-sub">AES-256-GCM · PBKDF2 · SHA-256 · Client-side</div>
+      </div>
+      <div class="panel-divider" style="background:linear-gradient(90deg,rgba(192,57,43,.3),transparent);"></div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#c0392b;"></div><span class="tag-text" style="color:#c0392b;">Source File</span></div>
+        <div class="dropzone" id="enc-drop" onclick="document.getElementById('enc-file').click()">
+          <input type="file" id="enc-file" class="hidden-input" onchange="handleEncFile(event)">
+          <div id="enc-drop-content">
+            <div class="drop-hint">Drop file here or click to select</div>
+            <div class="drop-sub">Any file type supported</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#c0392b;"></div><span class="tag-text" style="color:#c0392b;">Password</span></div>
+        <input type="password" id="enc-pass" class="field-input" placeholder="Enter encryption password"
+          style="border-bottom:1px solid rgba(192,57,43,.35);"
+          onfocus="this.style.borderColor='#c0392b'"
+          onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(192,57,43,.35)'"/>
+      </div>
+
+      <div class="btn-row">
+        <button id="enc-btn" class="btn-primary" onclick="runEncrypt()"
+          style="border:1px solid rgba(192,57,43,.55);background:rgba(192,57,43,.1);color:#c0392b;"
+          onmouseover="if(!this.disabled){this.style.background='#c0392b';this.style.color='#fff';this.style.boxShadow='0 4px 22px rgba(192,57,43,.3)';}"
+          onmouseout="if(!this.disabled){this.style.background='rgba(192,57,43,.1)';this.style.color='#c0392b';this.style.boxShadow='none';}">
+          Encrypt File
+        </button>
+        <button class="btn-clear" onclick="resetEnc()">Clear</button>
+      </div>
+
+      <div id="enc-progress" class="progress-wrap">
+        <div class="progress-labels">
+          <span class="progress-lbl">PROCESSING</span>
+          <span class="progress-pct" id="enc-pct" style="color:#c0392b;">0%</span>
+        </div>
+        <div class="progress-track"><div id="enc-bar" class="progress-bar" style="width:0%;background:linear-gradient(90deg,rgba(192,57,43,.7),#c0392b);box-shadow:0 0 10px rgba(192,57,43,.5);"></div></div>
+      </div>
+      <div id="enc-meta" class="meta-grid" style="display:none;"></div>
+      <div id="enc-log" class="log-panel" style="display:none;border-left:2px solid rgba(192,57,43,.35);"></div>
+      <a id="enc-dl" class="btn-download" style="display:none;border:1px solid #e05252;background:rgba(224,82,82,.08);color:#e05252;"
+        onmouseover="this.style.background='#e05252';this.style.color='#050505';this.style.boxShadow='0 6px 28px rgba(224,82,82,.38)';"
+        onmouseout="this.style.background='rgba(224,82,82,.08)';this.style.color='#e05252';this.style.boxShadow='none';">
+        Download Encrypted File
+      </a>
+    </div>
+
+    <!-- JS OBFUSCATOR -->
+    <div class="panel" style="border-top-color:rgba(139,92,246,.35);">
+      <div class="panel-corner" style="border-bottom:1px solid rgba(139,92,246,.15);border-left:1px solid rgba(139,92,246,.15);"></div>
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#8b5cf6;"></div><span class="tag-text" style="color:#8b5cf6;">Code Protection</span></div>
+        <div class="panel-title">JS Obfuscator</div>
+        <div class="panel-sub">High &amp; Extreme protection · Powered by prexzyvilla API</div>
+      </div>
+      <div class="panel-divider" style="background:linear-gradient(90deg,rgba(139,92,246,.3),transparent);"></div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#8b5cf6;"></div><span class="tag-text" style="color:#8b5cf6;">Protection Level</span></div>
+        <div class="select-wrap">
+          <select id="js-level" class="field-select"
+            style="border-bottom:1px solid rgba(139,92,246,.35);"
+            onfocus="this.style.borderColor='#8b5cf6'"
+            onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(139,92,246,.35)'">
+            <option value="high">High Protection</option>
+            <option value="extreme">Extreme Protection</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#8b5cf6;"></div><span class="tag-text" style="color:#8b5cf6;">JavaScript Code</span></div>
+        <textarea id="js-input" class="field-textarea" placeholder="Paste your JavaScript code here..."
+          style="border-bottom:1px solid rgba(139,92,246,.35);"
+          onfocus="this.style.borderColor='#8b5cf6'"
+          onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(139,92,246,.35)'"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="js-btn" class="btn-primary" onclick="runJsObfuscate()"
+          style="border:1px solid rgba(139,92,246,.55);background:rgba(139,92,246,.1);color:#8b5cf6;"
+          onmouseover="if(!this.disabled){this.style.background='#8b5cf6';this.style.color='#fff';this.style.boxShadow='0 4px 22px rgba(139,92,246,.3)';}"
+          onmouseout="if(!this.disabled){this.style.background='rgba(139,92,246,.1)';this.style.color='#8b5cf6';this.style.boxShadow='none';}">
+          Obfuscate
+        </button>
+        <button class="btn-clear" onclick="resetJs()">Clear</button>
+      </div>
+
+      <div id="js-progress" class="progress-wrap">
+        <div class="progress-labels">
+          <span class="progress-lbl">PROCESSING</span>
+          <span class="progress-pct" id="js-pct" style="color:#8b5cf6;">0%</span>
+        </div>
+        <div class="progress-track"><div id="js-bar" class="progress-bar" style="width:0%;background:linear-gradient(90deg,rgba(139,92,246,.7),#8b5cf6);box-shadow:0 0 10px rgba(139,92,246,.5);"></div></div>
+      </div>
+      <div id="js-log" class="log-panel" style="display:none;border-left:2px solid rgba(139,92,246,.35);"></div>
+      <div id="js-output-wrap" style="display:none;">
+        <div class="output-header">
+          <span class="output-label">OBFUSCATED OUTPUT</span>
+          <button class="btn-copy" onclick="copyOutput('js-output')">Copy</button>
+        </div>
+        <div id="js-output" class="output-textarea"></div>
+      </div>
+    </div>
+
+    <!-- EMOJI ENCRYPT -->
+    <div class="panel" style="border-top-color:rgba(234,179,8,.35);">
+      <div class="panel-corner" style="border-bottom:1px solid rgba(234,179,8,.15);border-left:1px solid rgba(234,179,8,.15);"></div>
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#eab308;"></div><span class="tag-text" style="color:#eab308;">Cipher</span></div>
+        <div class="panel-title">Emoji Encryption</div>
+        <div class="panel-sub">Text to emoji cipher · Password protected · prexzyvilla API</div>
+      </div>
+      <div class="panel-divider" style="background:linear-gradient(90deg,rgba(234,179,8,.3),transparent);"></div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#eab308;"></div><span class="tag-text" style="color:#eab308;">Text Input</span></div>
+        <textarea id="emoji-input" class="field-textarea" placeholder="Enter text to encrypt into emojis..."
+          style="border-bottom:1px solid rgba(234,179,8,.3);"
+          onfocus="this.style.borderColor='#eab308'"
+          onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(234,179,8,.3)'"></textarea>
+      </div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#eab308;"></div><span class="tag-text" style="color:#eab308;">Password</span></div>
+        <input type="password" id="emoji-pass" class="field-input" placeholder="Enter cipher password"
+          style="border-bottom:1px solid rgba(234,179,8,.3);"
+          onfocus="this.style.borderColor='#eab308'"
+          onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(234,179,8,.3)'"/>
+      </div>
+
+      <div class="btn-row">
+        <button id="emoji-btn" class="btn-primary" onclick="runEmojiEncrypt()"
+          style="border:1px solid rgba(234,179,8,.55);background:rgba(234,179,8,.1);color:#eab308;"
+          onmouseover="if(!this.disabled){this.style.background='#eab308';this.style.color='#050505';this.style.boxShadow='0 4px 22px rgba(234,179,8,.3)';}"
+          onmouseout="if(!this.disabled){this.style.background='rgba(234,179,8,.1)';this.style.color='#eab308';this.style.boxShadow='none';}">
+          Encrypt to Emojis
+        </button>
+        <button class="btn-clear" onclick="resetEmoji()">Clear</button>
+      </div>
+
+      <div id="emoji-progress" class="progress-wrap">
+        <div class="progress-labels">
+          <span class="progress-lbl">PROCESSING</span>
+          <span class="progress-pct" id="emoji-pct" style="color:#eab308;">0%</span>
+        </div>
+        <div class="progress-track"><div id="emoji-bar" class="progress-bar" style="width:0%;background:linear-gradient(90deg,rgba(234,179,8,.7),#eab308);box-shadow:0 0 10px rgba(234,179,8,.5);"></div></div>
+      </div>
+      <div id="emoji-log" class="log-panel" style="display:none;border-left:2px solid rgba(234,179,8,.35);"></div>
+      <div id="emoji-output-wrap" style="display:none;">
+        <div class="output-header">
+          <span class="output-label">EMOJI OUTPUT</span>
+          <button class="btn-copy" onclick="copyOutput('emoji-output')">Copy</button>
+        </div>
+        <div id="emoji-output" class="output-textarea" style="font-size:16px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Panels Row 2: HTML Encryptor (full width feel) -->
+  <div class="panels f5" style="grid-template-columns:1fr;">
+
+    <!-- HTML ENCRYPTOR -->
+    <div class="panel" style="border-top-color:rgba(20,184,166,.35);">
+      <div class="panel-corner" style="border-bottom:1px solid rgba(20,184,166,.15);border-left:1px solid rgba(20,184,166,.15);"></div>
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#14b8a6;"></div><span class="tag-text" style="color:#14b8a6;">HTML Protection</span></div>
+        <div class="panel-title">HTML Encryptor</div>
+        <div class="panel-sub">Basic · Extended · High · Maximum — powered by prexzyvilla API</div>
+      </div>
+      <div class="panel-divider" style="background:linear-gradient(90deg,rgba(20,184,166,.3),transparent);"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <div>
+          <div class="tag"><div class="tag-line" style="background:#14b8a6;"></div><span class="tag-text" style="color:#14b8a6;">Protection Level</span></div>
+          <div class="select-wrap">
+            <select id="html-level" class="field-select"
+              style="border-bottom:1px solid rgba(20,184,166,.35);"
+              onfocus="this.style.borderColor='#14b8a6'"
+              onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(20,184,166,.35)'">
+              <option value="basic">Basic Obfuscation</option>
+              <option value="extended">Extended Security</option>
+              <option value="high">High Security</option>
+              <option value="maximum">Maximum Security</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <div class="btn-row" style="width:100%;">
+            <button id="html-btn" class="btn-primary" onclick="runHtmlEncrypt()"
+              style="border:1px solid rgba(20,184,166,.55);background:rgba(20,184,166,.1);color:#14b8a6;"
+              onmouseover="if(!this.disabled){this.style.background='#14b8a6';this.style.color='#050505';this.style.boxShadow='0 4px 22px rgba(20,184,166,.3)';}"
+              onmouseout="if(!this.disabled){this.style.background='rgba(20,184,166,.1)';this.style.color='#14b8a6';this.style.boxShadow='none';}">
+              Encrypt HTML
+            </button>
+            <button class="btn-clear" onclick="resetHtml()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tag"><div class="tag-line" style="background:#14b8a6;"></div><span class="tag-text" style="color:#14b8a6;">HTML Source</span></div>
+        <textarea id="html-input" class="field-textarea" style="min-height:140px;border-bottom:1px solid rgba(20,184,166,.3);"
+          placeholder="Paste your HTML code here..."
+          onfocus="this.style.borderColor='#14b8a6'"
+          onblur="this.style.borderColor='rgba(255,255,255,.07)';this.style.borderBottomColor='rgba(20,184,166,.3)'"></textarea>
+      </div>
+
+      <div id="html-progress" class="progress-wrap">
+        <div class="progress-labels">
+          <span class="progress-lbl">PROCESSING</span>
+          <span class="progress-pct" id="html-pct" style="color:#14b8a6;">0%</span>
+        </div>
+        <div class="progress-track"><div id="html-bar" class="progress-bar" style="width:0%;background:linear-gradient(90deg,rgba(20,184,166,.7),#14b8a6);box-shadow:0 0 10px rgba(20,184,166,.5);"></div></div>
+      </div>
+      <div id="html-log" class="log-panel" style="display:none;border-left:2px solid rgba(20,184,166,.35);"></div>
+      <div id="html-output-wrap" style="display:none;">
+        <div class="output-header">
+          <span class="output-label">ENCRYPTED HTML OUTPUT</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-copy" onclick="copyOutput('html-output')">Copy</button>
+            <button class="btn-copy" onclick="downloadHtml()" style="color:rgba(20,184,166,.8);border-color:rgba(20,184,166,.3);">Download</button>
+          </div>
+        </div>
+        <div id="html-output" class="output-textarea" style="min-height:140px;max-height:260px;font-size:10px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WhatsApp -->
+  <div class="wa-wrap f6">
+    <div class="wa-card">
+      <div class="wa-glow"></div>
+      <div class="wa-divider">
+        <div class="wa-div-line"></div>
+        <span class="wa-div-lbl">OFFICIAL CHANNEL</span>
+        <div class="wa-div-line"></div>
+      </div>
+      <p class="wa-text">Stay updated with TAVRON announcements and security advisories.</p>
+      <a href="https://whatsapp.com/channel/0029VbCjCq80LKZ4i4iWHq22" target="_blank" rel="noreferrer" class="wa-btn">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" style="width:18px;height:18px;"/>
+        Join the TAVRON Channel
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <div class="footer-divl"></div>
+      <span class="footer-txt">TAVRON SECURE — ALL RIGHTS RESERVED</span>
+    </div>
+    <span class="footer-right">Engineered by <span class="gold-word">TAVRON</span></span>
+  </footer>
+
+</div>
+
+<script>
+const BASE = 'https://apis.prexzyvilla.site';
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatBytes(b){if(!b||b===0)return'0 B';const k=1024,s=['B','KB','MB','GB'],i=Math.floor(Math.log(b)/Math.log(k));return parseFloat((b/Math.pow(k,i)).toFixed(2))+' '+s[i];}
+async function sha256Hex(buf){const h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function deriveKey(pw,salt){const e=new TextEncoder(),km=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+function ts(){const t=new Date();return[t.getHours(),t.getMinutes(),t.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');}
+
+function log(id,text,type='info'){
+  const el=document.getElementById(id+'-log');
+  el.style.display='block';
+  const cls=type==='error'?'log-error':type==='success'?'log-success':'log-info';
+  const colors={enc:'#c0392b',js:'#8b5cf6',emoji:'#eab308',html:'#14b8a6'};
+  const c=colors[id]||'#c9a84c';
+  el.innerHTML+=`<div class="log-row"><span class="log-time" style="color:${c};">${ts()}</span><span class="${cls}">${text}</span></div>`;
+  el.scrollTop=el.scrollHeight;
+}
+
+const progInt={};
+function startProg(id){
+  const w=document.getElementById(id+'-progress'),bar=document.getElementById(id+'-bar'),pct=document.getElementById(id+'-pct');
+  w.style.display='block';let p=0;
+  progInt[id]=setInterval(()=>{p+=Math.random()*9+2;if(p>=88){p=88;clearInterval(progInt[id]);}bar.style.width=p+'%';pct.textContent=Math.round(p)+'%';},90);
+}
+function finishProg(id){
+  clearInterval(progInt[id]);
+  document.getElementById(id+'-bar').style.width='100%';
+  document.getElementById(id+'-pct').textContent='100%';
+}
+function resetProg(id){
+  clearInterval(progInt[id]);
+  const w=document.getElementById(id+'-progress');
+  if(w)w.style.display='none';
+  const bar=document.getElementById(id+'-bar');if(bar)bar.style.width='0%';
+  const pct=document.getElementById(id+'-pct');if(pct)pct.textContent='0%';
+}
+
+function setBusy(id,busy,labels){
+  const btn=document.getElementById(id+'-btn');
+  btn.disabled=busy;
+  btn.textContent=busy?(labels.busy):labels.idle;
+  if(busy){btn.style.background='rgba(255,255,255,.03)';btn.style.color='rgba(240,236,228,.22)';btn.style.borderColor='rgba(255,255,255,.07)';btn.style.boxShadow='none';}
+}
+
+function renderMeta(id,rows,accent){
+  const el=document.getElementById(id+'-meta');
+  if(!el)return;
+  el.style.display='block';
+  el.innerHTML=rows.map(([k,v])=>`<div class="meta-row"><span class="meta-key">${k}</span><span class="meta-val" style="color:${accent};">${v}</span></div>`).join('');
+}
+
+function copyOutput(id){
+  const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    const btn=el.previousElementSibling?.querySelector('.btn-copy')||document.querySelector('[onclick="copyOutput(\''+id+'\')"]');
+    if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500);}
+  });
+}
+
+// ── Drop zone setup ───────────────────────────────────────────────────────────
+
+function setupDrop(id,cb){
+  const z=document.getElementById(id+'-drop');
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag');});
+  z.addEventListener('dragleave',()=>z.classList.remove('drag'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)cb(f);});
+}
+const encState={file:null};
+function handleEncFile(e){const f=e.target.files[0];if(f){encState.file=f;setDropFile(f);}}
+function setDropFile(f){
+  document.getElementById('enc-drop-content').innerHTML=`<div class="drop-name" style="color:#c0392b;">${f.name}</div><div class="drop-size">${formatBytes(f.size)}</div>`;
+  document.getElementById('enc-drop').style.borderColor='#c0392b';
+}
+setupDrop('enc',f=>{encState.file=f;setDropFile(f);});
+
+// ── FILE ENCRYPT ──────────────────────────────────────────────────────────────
+
+async function runEncrypt(){
+  const file=encState.file,pass=document.getElementById('enc-pass').value;
+  if(!file)return log('enc','No file selected.','error');
+  if(!pass)return log('enc','Password is required.','error');
+  document.getElementById('enc-log').innerHTML='';
+  const meta=document.getElementById('enc-meta');if(meta)meta.style.display='none';
+  document.getElementById('enc-dl').style.display='none';
+  setBusy('enc',true,{busy:'Encrypting...',idle:'Encrypt File'});
+  startProg('enc');
+  try{
+    log('enc','Reading file buffer...');
+    const buf=await file.arrayBuffer();
+    log('enc','Computing SHA-256 hash...');
+    const hIn=await sha256Hex(buf);
+    log('enc','Generating salt and IV...');
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    log('enc','Deriving AES-256 key via PBKDF2...');
+    const key=await deriveKey(pass,salt);
+    log('enc','Encrypting with AES-256-GCM...');
+    const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf);
+    const fn=new TextEncoder().encode(file.name);
+    const out=new Uint8Array(4+16+12+2+fn.length+enc.byteLength);
+    out.set([0x54,0x56,0x52,0x4E],0);out.set(salt,4);out.set(iv,20);
+    out.set([fn.length>>8,fn.length&0xff],32);out.set(fn,34);
+    out.set(new Uint8Array(enc),34+fn.length);
+    const blob=new Blob([out],{type:'application/octet-stream'});
+    const hOut=await sha256Hex(out.buffer);
+    const name=file.name+'.tvrn';
+    const dl=document.getElementById('enc-dl');
+    dl.href=URL.createObjectURL(blob);dl.download=name;dl.style.display='block';
+    renderMeta('enc',[
+      ['Original File',file.name],['Original Size',formatBytes(file.size)],
+      ['Encrypted Size',formatBytes(blob.size)],['Algorithm','AES-256-GCM'],
+      ['Key Derivation','PBKDF2-SHA256 · 200k'],
+      ['SHA-256 (in)',hIn.slice(0,22)+'...'],['SHA-256 (out)',hOut.slice(0,22)+'...'],
+    ],'#e05252');
+    log('enc','Encryption completed.','success');
+    finishProg('enc');
+  }catch(e){log('enc','Failed — '+e.message,'error');finishProg('enc');}
+  setBusy('enc',false,{busy:'Encrypting...',idle:'Encrypt File'});
+}
+
+function resetEnc(){
+  encState.file=null;
+  document.getElementById('enc-drop-content').innerHTML='<div class="drop-hint">Drop file here or click to select</div><div class="drop-sub">Any file type supported</div>';
+  document.getElementById('enc-drop').style.borderColor='rgba(255,255,255,.08)';
+  document.getElementById('enc-pass').value='';
+  const l=document.getElementById('enc-log');l.style.display='none';l.innerHTML='';
+  const m=document.getElementById('enc-meta');if(m){m.style.display='none';m.innerHTML='';}
+  document.getElementById('enc-dl').style.display='none';
+  resetProg('enc');setBusy('enc',false,{busy:'Encrypting...',idle:'Encrypt File'});
+}
+
+// ── JS OBFUSCATOR ─────────────────────────────────────────────────────────────
+
+async function runJsObfuscate(){
+  const code=document.getElementById('js-input').value.trim();
+  const level=document.getElementById('js-level').value;
+  if(!code)return log('js','No JavaScript code provided.','error');
+  document.getElementById('js-log').innerHTML='';
+  document.getElementById('js-output-wrap').style.display='none';
+  setBusy('js',true,{busy:'Obfuscating...',idle:'Obfuscate'});
+  startProg('js');
+  try{
+    log('js',`Sending to ${level === 'extreme' ? 'Extreme' : 'High'} obfuscator...`);
+    const endpoint=level==='extreme'?'/tools/obfextreme':'/tools/obfhigh';
+    const url=`${BASE}${endpoint}?code=${encodeURIComponent(code)}`;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.status===false)throw new Error(data.message||'API returned an error');
+    const result=data.result||data.obfuscated||data.code||data.data||JSON.stringify(data);
+    document.getElementById('js-output').textContent=result;
+    document.getElementById('js-output-wrap').style.display='block';
+    log('js','Obfuscation complete.','success');
+    finishProg('js');
+  }catch(e){log('js','Failed — '+e.message,'error');finishProg('js');}
+  setBusy('js',false,{busy:'Obfuscating...',idle:'Obfuscate'});
+}
+
+function resetJs(){
+  document.getElementById('js-input').value='';
+  const l=document.getElementById('js-log');l.style.display='none';l.innerHTML='';
+  document.getElementById('js-output-wrap').style.display='none';
+  document.getElementById('js-output').textContent='';
+  resetProg('js');setBusy('js',false,{busy:'Obfuscating...',idle:'Obfuscate'});
+}
+
+// ── EMOJI ENCRYPT ─────────────────────────────────────────────────────────────
+
+async function runEmojiEncrypt(){
+  const input=document.getElementById('emoji-input').value.trim();
+  const pass=document.getElementById('emoji-pass').value.trim();
+  if(!input)return log('emoji','No text provided.','error');
+  if(!pass)return log('emoji','Password is required.','error');
+  document.getElementById('emoji-log').innerHTML='';
+  document.getElementById('emoji-output-wrap').style.display='none';
+  setBusy('emoji',true,{busy:'Encrypting...',idle:'Encrypt to Emojis'});
+  startProg('emoji');
+  try{
+    log('emoji','Sending to emoji cipher API...');
+    const url=`${BASE}/tools/emoji-encrypt?input=${encodeURIComponent(input)}&pass=${encodeURIComponent(pass)}`;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.status===false)throw new Error(data.message||'API returned an error');
+    const result=data.result||data.encrypted||data.output||data.data||JSON.stringify(data);
+    document.getElementById('emoji-output').textContent=result;
+    document.getElementById('emoji-output-wrap').style.display='block';
+    log('emoji','Emoji encryption complete.','success');
+    finishProg('emoji');
+  }catch(e){log('emoji','Failed — '+e.message,'error');finishProg('emoji');}
+  setBusy('emoji',false,{busy:'Encrypting...',idle:'Encrypt to Emojis'});
+}
+
+function resetEmoji(){
+  document.getElementById('emoji-input').value='';
+  document.getElementById('emoji-pass').value='';
+  const l=document.getElementById('emoji-log');l.style.display='none';l.innerHTML='';
+  document.getElementById('emoji-output-wrap').style.display='none';
+  document.getElementById('emoji-output').textContent='';
+  resetProg('emoji');setBusy('emoji',false,{busy:'Encrypting...',idle:'Encrypt to Emojis'});
+}
+
+// ── HTML ENCRYPTOR ────────────────────────────────────────────────────────────
+
+async function runHtmlEncrypt(){
+  const html=document.getElementById('html-input').value.trim();
+  const level=document.getElementById('html-level').value;
+  if(!html)return log('html','No HTML provided.','error');
+  document.getElementById('html-log').innerHTML='';
+  document.getElementById('html-output-wrap').style.display='none';
+  setBusy('html',true,{busy:'Encrypting...',idle:'Encrypt HTML'});
+  startProg('html');
+  try{
+    const endpointMap={basic:'/tools/htmlbasic',extended:'/tools/htmlextended',high:'/tools/htmlhigh',maximum:'/tools/htmlmaximum'};
+    const ep=endpointMap[level]||'/tools/htmlbasic';
+    log('html',`Applying ${level} HTML protection...`);
+    const url=`${BASE}${ep}?html=${encodeURIComponent(html)}`;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.status===false)throw new Error(data.message||'API returned an error');
+    const result=data.result||data.encrypted||data.html||data.output||data.data||JSON.stringify(data);
+    document.getElementById('html-output').textContent=result;
+    document.getElementById('html-output-wrap').style.display='block';
+    log('html','HTML encryption complete.','success');
+    finishProg('html');
+  }catch(e){log('html','Failed — '+e.message,'error');finishProg('html');}
+  setBusy('html',false,{busy:'Encrypting...',idle:'Encrypt HTML'});
+}
+
+function downloadHtml(){
+  const content=document.getElementById('html-output').textContent;
+  if(!content)return;
+  const blob=new Blob([content],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tavron-encrypted.html';a.click();
+}
+
+function resetHtml(){
+  document.getElementById('html-input').value='';
+  const l=document.getElementById('html-log');l.style.display='none';l.innerHTML='';
+  document.getElementById('html-output-wrap').style.display='none';
+  document.getElementById('html-output').textContent='';
+  resetProg('html');setBusy('html',false,{busy:'Encrypting...',idle:'Encrypt HTML'});
+}
+</script>
+</body>
+</html>
